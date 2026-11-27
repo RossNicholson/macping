@@ -96,6 +96,16 @@ The idea, and the set of features, come from [vmPing](https://github.com/r-smith
 
 The look comes from [HouseStyle](https://github.com/RossNicholson/mac-house-style), shared with my other Mac apps: [BrewDock](https://github.com/RossNicholson/brewdock), [ClawdBar](https://github.com/RossNicholson/clawdbar), [Mop Up](https://github.com/RossNicholson/mop-up), [KeyBar](https://github.com/RossNicholson/keybar) and [Repo Radar](https://github.com/RossNicholson/reporadar). It uses [Barlow Condensed](https://github.com/jpt/barlow) and [Geist Mono](https://github.com/vercel/geist-font), both under the SIL Open Font Licence.
 
+## Support
+
+MacPing is made by [Ross Nicholson](https://rossnicholson.dev). For help, see the [support page](https://rossnicholson.dev/support) or email support@rossnicholson.dev.
+
+If MacPing helps you keep an eye on your network, you can [buy me a coffee](https://buymeacoffee.com/rossnicholson) ☕
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20Ross-F6E2A4?logo=buy-me-a-coffee&labelColor=232428)](https://buymeacoffee.com/rossnicholson)
+
+---
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
