@@ -31,8 +31,8 @@ targets:
       properties:
         CFBundleName: MacPing
         CFBundleDisplayName: MacPing
-        CFBundleShortVersionString: "1.1.0"
-        CFBundleVersion: "5"
+        CFBundleShortVersionString: "1.1.1"
+        CFBundleVersion: "6"
         NSHighResolutionCapable: true
         LSMinimumSystemVersion: "14.0"
         LSApplicationCategoryType: public.app-category.utilities
