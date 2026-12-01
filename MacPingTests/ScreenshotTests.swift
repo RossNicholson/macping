@@ -47,7 +47,7 @@ final class ScreenshotTests: XCTestCase {
         for dark in [false, true] {
             let monitor = demo()
             try Snapshot.panel(dark: dark, to: out.appendingPathComponent("panel\(dark ? "-dark" : "-light").png")) {
-                MenuBarPanel(openWindow: {}, openHistory: {}, close: {}).environment(monitor)
+                MenuBarPanel(openWindow: {}, openHistory: {}, openSettings: {}, close: {}).environment(monitor)
             }
         }
     }

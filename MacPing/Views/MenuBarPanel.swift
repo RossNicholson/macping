@@ -6,6 +6,7 @@ struct MenuBarPanel: View {
     @Environment(Monitor.self) private var monitor
     let openWindow: () -> Void
     let openHistory: () -> Void
+    let openSettings: () -> Void
     let close: () -> Void
     @State private var showingAbout = false
 
@@ -19,6 +20,10 @@ struct MenuBarPanel: View {
                 HeaderIconButton(symbol: "clock.arrow.circlepath", help: "Status history") {
                     close()
                     openHistory()
+                }
+                HeaderIconButton(symbol: "gearshape", help: "Settings") {
+                    close()
+                    openSettings()
                 }
                 HeaderIconButton(symbol: "info", help: "About MacPing") { showingAbout.toggle() }
                     .popover(isPresented: $showingAbout, arrowEdge: .bottom) {

@@ -179,7 +179,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if statusBar == nil {
                 statusBar = StatusBarController(monitor: monitor,
                                                 openWindow: { [weak self] in self?.show() },
-                                                openHistory: { [weak self] in self?.showHistory() })
+                                                openHistory: { [weak self] in self?.showHistory() },
+                                                openSettings: { [weak self] in self?.showSettings() })
             }
         } else {
             statusBar?.remove()
@@ -210,14 +211,15 @@ final class StatusBarController {
     private let statusItem: NSStatusItem
     private let panel: MenuBarPanelController
 
-    init(monitor: Monitor, openWindow: @escaping () -> Void, openHistory: @escaping () -> Void) {
+    init(monitor: Monitor, openWindow: @escaping () -> Void, openHistory: @escaping () -> Void,
+         openSettings: @escaping () -> Void) {
         self.monitor = monitor
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem.button?.imagePosition = .imageLeading
         let panel = MenuBarPanelController(statusItem: statusItem)
         self.panel = panel
         panel.setContent {
-            MenuBarPanel(openWindow: openWindow, openHistory: openHistory,
+            MenuBarPanel(openWindow: openWindow, openHistory: openHistory, openSettings: openSettings,
                          close: { [weak panel] in panel?.close() })
                 .environment(monitor)
         }
