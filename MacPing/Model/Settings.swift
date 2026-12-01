@@ -27,7 +27,6 @@ final class AppSettings {
     @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored var onChange: (() -> Void)?
 
-    static let intervals: [TimeInterval] = [0.5, 1, 2, 5, 10]
     static let timeouts: [TimeInterval] = [0.5, 1, 2, 5]
     static let downAfterChoices = [1, 2, 3, 5]
     static let sounds = ["Basso", "Funk", "Glass", "Ping", "Sosumi", "Submarine"]
@@ -74,7 +73,7 @@ final class AppSettings {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        interval = defaults.object(forKey: Keys.interval) as? Double ?? 1
+        interval = PingInterval.clamp(defaults.object(forKey: Keys.interval) as? Double ?? 1)
         timeout = defaults.object(forKey: Keys.timeout) as? Double ?? 2
         ttl = defaults.object(forKey: Keys.ttl) as? Int ?? 64
         payloadSize = defaults.object(forKey: Keys.payloadSize) as? Int ?? 32

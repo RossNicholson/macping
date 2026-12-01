@@ -125,6 +125,7 @@ final class Monitor {
     }
 
     func start(_ probe: Probe) {
+        probe.setOwnInterval(interval(for: Target(parsing: probe.input)))
         guard probe.start(options: options, downAfter: { [weak self] in self?.settings.downAfter ?? 2 }),
               let target = probe.target else { return }
         record(.start, for: target)
@@ -180,6 +181,25 @@ final class Monitor {
 
     var aliases: [(host: String, name: String)] {
         library.aliases.map { ($0.key, $0.value) }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    // MARK: - Intervals
+
+    /// How often this host is pinged, if not the interval in Settings
+    func interval(for target: Target?) -> TimeInterval? {
+        guard let target else { return nil }
+        return library.intervals[Library.aliasKey(target.text)]
+    }
+
+    /// Gives a host its own interval, or (nil) puts it back on the one in
+    /// Settings. Its tiles change from their next ping.
+    func setInterval(_ seconds: TimeInterval?, for target: Target) {
+        let key = Library.aliasKey(target.text)
+        library.intervals[key] = seconds.map(PingInterval.clamp)
+        for probe in probes where probe.target.map({ Library.aliasKey($0.text) }) == key {
+            probe.setOwnInterval(library.intervals[key])
+        }
+        saveLibrary()
     }
 
     // MARK: - Favourites

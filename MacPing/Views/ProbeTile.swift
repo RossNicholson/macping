@@ -12,6 +12,7 @@ struct ProbeTile: View {
     @State private var draft = ""
     @State private var hoveringLog = false
     @State private var editingAlias = false
+    @State private var editingInterval = false
     @State private var dropTargeted = false
     @FocusState private var fieldFocused: Bool
 
@@ -132,6 +133,15 @@ struct ProbeTile: View {
                 }
             }
         }
+        .popover(isPresented: $editingInterval, arrowEdge: .bottom) {
+            if let target = probe.target {
+                IntervalPopover(target: target, own: monitor.interval(for: target),
+                                defaultInterval: monitor.settings.interval) { seconds in
+                    monitor.setInterval(seconds, for: target)
+                    editingInterval = false
+                }
+            }
+        }
     }
 
     /// The tile's menu, from its ⋯ button or a right-click
@@ -142,6 +152,7 @@ struct ProbeTile: View {
                 Button("Traceroute to \(target.host)") { openTraceroute(target.host) }
             }
             Button(alias == nil ? "Add an Alias…" : "Change Alias…") { editingAlias = true }
+            Button(intervalTitle(target)) { editingInterval = true }
             Divider()
         }
         let index = monitor.probes.firstIndex { $0.id == probe.id } ?? 0
@@ -164,6 +175,13 @@ struct ProbeTile: View {
         return UUID(uuidString: String(text.dropFirst(dragPrefix.count)))
     }
 
+    /// "Ping Every…", or "Ping Every 5m…" when the host has its own
+    private func intervalTitle(_ target: Target) -> String {
+        let verb = target.isPortCheck ? "Check" : "Ping"
+        guard let own = monitor.interval(for: target) else { return "\(verb) Every…" }
+        return "\(verb) Every \(PingInterval.label(own))…"
+    }
+
     private var subtitle: String {
         guard let target = probe.target else { return "" }
         var parts: [String] = []
@@ -172,6 +190,10 @@ struct ProbeTile: View {
             parts.append(address)
         }
         if let port = target.port, alias == nil { parts.append("port \(port)") }
+        // Worth saying when it's the host's own, or slow enough to wonder about
+        let own = monitor.interval(for: target)
+        let every = own ?? monitor.settings.interval
+        if own != nil || every >= 60 { parts.append("every \(PingInterval.label(every))") }
         parts.append(status.label.lowercased())
         return parts.joined(separator: " · ")
     }
@@ -298,6 +320,37 @@ struct AliasPopover: View {
             }
         }
         .popoverChrome(width: 280)
+    }
+}
+
+/// How often one host is pinged, apart from the interval in Settings
+struct IntervalPopover: View {
+    let target: Target
+    let defaultInterval: TimeInterval
+    let save: (TimeInterval?) -> Void
+    @State private var seconds: TimeInterval?
+
+    init(target: Target, own: TimeInterval?, defaultInterval: TimeInterval, save: @escaping (TimeInterval?) -> Void) {
+        self.target = target
+        self.defaultInterval = defaultInterval
+        self.save = save
+        _seconds = State(initialValue: own)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            PopoverHeader(title: target.isPortCheck ? "Check every" : "Ping every",
+                          subtitle: "How often to \(target.isPortCheck ? "check" : "ping") \(target.text). "
+                              + "Default follows Settings, now every \(PingInterval.label(defaultInterval)).")
+            IntervalChooser(value: $seconds, defaultLabel: "Default (\(PingInterval.label(defaultInterval)))",
+                            track: AppColors.surface)
+            HStack {
+                Spacer()
+                PillButton(title: "Save", symbol: "checkmark") { save(seconds) }
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+        .popoverChrome(width: 380)
     }
 }
 

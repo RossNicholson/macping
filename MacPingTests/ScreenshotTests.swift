@@ -69,6 +69,19 @@ final class ScreenshotTests: XCTestCase {
                          to: out.appendingPathComponent("favorites.png"))
         try Snapshot.png(AddHostsSheet().environment(monitor), size: NSSize(width: 460, height: 330),
                          to: out.appendingPathComponent("add-hosts.png"))
+        // Intervals: the host's own, a custom one in Settings, and the tile showing it
+        let host = Target(parsing: "1.1.1.1")!
+        try Snapshot.png(IntervalPopover(target: host, own: nil, defaultInterval: 1) { _ in }, size: NSSize(width: 380, height: 170),
+                         to: out.appendingPathComponent("interval-default.png"))
+        try Snapshot.png(IntervalPopover(target: host, own: 900, defaultInterval: 1) { _ in }, size: NSSize(width: 380, height: 170),
+                         to: out.appendingPathComponent("interval-custom.png"))
+        monitor.settings.interval = 90
+        try Snapshot.png(SettingsView().environment(monitor), size: NSSize(width: 560, height: 400),
+                         to: out.appendingPathComponent("settings-custom-interval.png"))
+        monitor.settings.interval = 1
+        if let first = monitor.probes.first?.target { monitor.setInterval(300, for: first) }
+        try Snapshot.png(MainView().environment(monitor).environment(Router()), size: NSSize(width: 1080, height: 700),
+                         to: out.appendingPathComponent("window-own-interval.png"))
     }
 
     func testRenderMascot() throws {

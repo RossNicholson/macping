@@ -82,6 +82,17 @@ final class OptionsBox: @unchecked Sendable {
     }
 }
 
+/// A host's own interval, if it has one. Shared with its runner's thread.
+final class IntervalBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: TimeInterval?
+
+    var value: TimeInterval? {
+        get { lock.withLock { stored } }
+        set { lock.withLock { stored = newValue } }
+    }
+}
+
 /// One host being watched: the tile in the grid
 @MainActor
 @Observable
@@ -105,6 +116,10 @@ final class Probe: Identifiable {
     /// Goes up with each start and stop, so a stopped runner's late events are dropped
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var nextLine = 0
+    /// This host's own interval, read before each wait; nil uses Settings
+    @ObservationIgnored private let intervalBox = IntervalBox()
+    var ownInterval: TimeInterval? { intervalBox.value }
+    func setOwnInterval(_ value: TimeInterval?) { intervalBox.value = value }
     static let maxLines = 300
 
     init(input: String = "") {
@@ -127,7 +142,7 @@ final class Probe: Identifiable {
         log(target.isPortCheck ? "Checking port \(target.port!) on \(target.host)" : "Pinging \(target.host)", kind: .info)
         generation += 1
         let generation = generation
-        let runner = ProbeRunner(target: target, options: options) { [weak self] event in
+        let runner = ProbeRunner(target: target, options: options, ownInterval: intervalBox) { [weak self] event in
             Task { @MainActor [weak self] in
                 guard let self, self.generation == generation else { return }
                 self.handle(event, downAfter: downAfter())
@@ -241,15 +256,18 @@ final class ProbeRunner: @unchecked Sendable {
 
     private let target: Target
     private let options: OptionsBox
+    private let ownInterval: IntervalBox
     private let output: @Sendable (Event) -> Void
     private let lock = NSLock()
     private var cancelled = false
     /// Names are looked up again now and then, in case they move
     private static let reresolveEvery: TimeInterval = 60
 
-    init(target: Target, options: OptionsBox, send: @escaping @Sendable (Event) -> Void) {
+    init(target: Target, options: OptionsBox, ownInterval: IntervalBox = IntervalBox(),
+         send: @escaping @Sendable (Event) -> Void) {
         self.target = target
         self.options = options
+        self.ownInterval = ownInterval
         output = send
     }
 
@@ -312,10 +330,10 @@ final class ProbeRunner: @unchecked Sendable {
                 }
             }
 
-            // Wait out the rest of the interval, checking for a stop, or a
-            // new interval in Settings, now and then
+            // Wait out the rest of the interval, checking now and then for a
+            // stop or a new interval (in Settings, or the host's own)
             while !isCancelled {
-                let next = started.addingTimeInterval(self.options.value.interval)
+                let next = started.addingTimeInterval(ownInterval.value ?? self.options.value.interval)
                 guard Date() < next else { break }
                 Thread.sleep(forTimeInterval: min(0.1, max(0, next.timeIntervalSinceNow)))
             }

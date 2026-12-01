@@ -26,9 +26,11 @@ struct SettingsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     SectionLabel(text: "Pinging")
-                    SettingCard(title: "Every", detail: "How often each host is pinged.", trailing: {
-                        PillPicker(selection: $settings.interval, options: AppSettings.intervals,
-                                   track: AppColors.ground, label: Self.seconds)
+                    SettingCard(title: "Every",
+                                detail: "How often each host is pinged. A host can have its own, from its tile's ⋯ menu.",
+                                below: {
+                        IntervalChooser(value: Binding(get: { settings.interval },
+                                                       set: { settings.interval = $0 ?? 1 }))
                     })
                     SettingCard(title: "Wait for a reply", detail: "Longer than this counts as lost.", trailing: {
                         PillPicker(selection: $settings.timeout, options: AppSettings.timeouts,

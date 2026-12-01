@@ -205,6 +205,32 @@ final class MonitorTests: XCTestCase {
         XCTAssertEqual(Library.load(from: url).lastHosts, ["10.0.0.1", "example.com:443"])
     }
 
+    func testHostsOwnInterval() {
+        let monitor = makeMonitor()
+        let probe = monitor.add("10.0.0.1", start: false)
+        let port = monitor.add("10.0.0.1:22", start: false)
+        monitor.setInterval(300, for: Target(parsing: "10.0.0.1")!)
+        XCTAssertEqual(monitor.interval(for: Target(parsing: "10.0.0.1")), 300)
+        // host:port is a different check, and keeps the interval in Settings
+        XCTAssertNil(monitor.interval(for: Target(parsing: "10.0.0.1:22")))
+        XCTAssertEqual(probe.ownInterval, 300)
+        XCTAssertNil(port.ownInterval)
+        // Past a day is cut to a day
+        monitor.setInterval(1_000_000, for: Target(parsing: "10.0.0.1")!)
+        XCTAssertEqual(probe.ownInterval, 86_400)
+        monitor.setInterval(nil, for: Target(parsing: "10.0.0.1")!)
+        XCTAssertNil(monitor.interval(for: Target(parsing: "10.0.0.1")))
+        XCTAssertNil(probe.ownInterval)
+    }
+
+    func testIntervalAppliesOnStart() {
+        let monitor = makeMonitor()
+        monitor.setInterval(600, for: Target(parsing: "127.0.0.1")!)
+        let probe = monitor.add("127.0.0.1")
+        XCTAssertEqual(probe.ownInterval, 600)
+        monitor.stopAll()
+    }
+
     func testBackUpAfterDownThenIndeterminate() {
         let monitor = makeMonitor()
         monitor.addDemoProbe(Probe(input: "10.0.0.1:22"))
@@ -227,6 +253,37 @@ final class LibraryTests: XCTestCase {
         library.save(to: url)
         XCTAssertEqual(Library.load(from: url), library)
         XCTAssertEqual(Library.load(from: url.appendingPathExtension("missing")), Library())
+    }
+
+    func testOlderFileStillLoads() throws {
+        // A Library.json from before per-host intervals
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("MacPing-\(UUID().uuidString)/Library.json")
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(#"{"aliases":{"10.0.0.1":"Router"},"favorites":[],"lastColumns":2,"lastHosts":["10.0.0.1"]}"#.utf8).write(to: url)
+        let library = Library.load(from: url)
+        XCTAssertEqual(library.aliases, ["10.0.0.1": "Router"])
+        XCTAssertEqual(library.lastColumns, 2)
+        XCTAssertEqual(library.intervals, [:])
+    }
+
+    func testIntervalsRoundTrip() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("MacPing-\(UUID().uuidString)/Library.json")
+        var library = Library()
+        library.intervals = ["10.0.0.1": 300, "example.com:443": 0.5]
+        library.save(to: url)
+        XCTAssertEqual(Library.load(from: url).intervals, library.intervals)
+    }
+
+    func testIntervalLabels() {
+        XCTAssertEqual(PingInterval.label(0.5), "500ms")
+        XCTAssertEqual(PingInterval.label(5), "5s")
+        XCTAssertEqual(PingInterval.label(90), "1m 30s")
+        XCTAssertEqual(PingInterval.label(300), "5m")
+        XCTAssertEqual(PingInterval.label(7200), "2h")
+        XCTAssertEqual(PingInterval.Unit.best(for: 1800), .minutes)
+        XCTAssertEqual(PingInterval.Unit.best(for: 3600), .hours)
+        XCTAssertEqual(PingInterval.Unit.best(for: 90), .seconds)
+        XCTAssertEqual(PingInterval.clamp(0), 0.5)
     }
 
     func testExport() {

@@ -35,6 +35,13 @@ struct Library: Codable, Equatable, Sendable {
     var favorites: [Favorite] = []
     var lastHosts: [String] = []
     var lastColumns = 0
+    /// Host → how often to ping it, in seconds, when not the interval in
+    /// Settings. Keyed like aliases, but host:port is apart from the host.
+    var intervals: [String: TimeInterval] = [:]
+
+    enum CodingKeys: String, CodingKey {
+        case aliases, favorites, lastHosts, lastColumns, intervals
+    }
 
     static var defaultURL: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -57,6 +64,19 @@ struct Library: Codable, Equatable, Sendable {
 
     /// Aliases are matched without caring about case or a port
     static func aliasKey(_ host: String) -> String { host.lowercased() }
+}
+
+extension Library {
+    /// Reads whatever is there: a file from an older MacPing has fewer fields
+    init(from decoder: any Decoder) throws {
+        self.init()
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        aliases = try container.decodeIfPresent([String: String].self, forKey: .aliases) ?? [:]
+        favorites = try container.decodeIfPresent([Favorite].self, forKey: .favorites) ?? []
+        lastHosts = try container.decodeIfPresent([String].self, forKey: .lastHosts) ?? []
+        lastColumns = try container.decodeIfPresent(Int.self, forKey: .lastColumns) ?? 0
+        intervals = try container.decodeIfPresent([String: TimeInterval].self, forKey: .intervals) ?? [:]
+    }
 }
 
 /// Status history as text, for Export
