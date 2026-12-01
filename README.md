@@ -57,14 +57,14 @@ Or download the DMG from the [latest release](https://github.com/RossNicholson/m
 - **Alerts.** A notification and a sound when a host goes down or comes back, and an optional log file with a line for each change.
 - **Aliases.** Give hosts friendly names, like "Office router", to show on tiles, in alerts and in the history.
 - **Favourites.** Save a set of hosts, with a column layout, and load it again in one click.
-- **Lots of hosts at once.** Paste a list or drop a text file of hosts on the window. Drag tiles to reorder them, or use a tile's ⋯ menu (also on right-click) for traceroute, an alias, moving or removing it. The grid fits the window, or pick a number of columns.
-- **In the menu bar.** An icon that shows how many hosts are down, and a panel listing them all. Close the window and MacPing keeps pinging up there.
+- **Lots of hosts at once.** Paste a list or drop a text file of hosts on the window. Drag tiles to reorder them, or use a tile's ⋯ menu (also on right-click) for traceroute, an alias, how often to ping it, moving or removing it. The grid fits the window, or pick a number of columns.
+- **In the menu bar.** An icon that shows how many hosts are down, and a panel listing them all, with the status history and Settings a click away. Close the window and MacPing keeps pinging up there.
 - **Your way.** Ping interval (half a second to a day, for every host or each one on its own), timeout, TTL and packet size, keep the window on top, open at login, and start blank, with your last hosts, or with a favourite. Hosts given on the command line are pinged straight away.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/panel-dark.png">
-    <img src="docs/panel.png" alt="MacPing's menu bar panel listing each host with its status and latest time" width="300">
+    <img src="docs/panel.png" alt="MacPing's menu bar panel listing each host with its status and latest time, with history, settings and about buttons at the top" width="300">
   </picture>
   &nbsp;&nbsp;
   <img src="docs/traceroute.png" alt="MacPing's traceroute window: six numbered hops to 1.1.1.1 with names, addresses and times" width="420">

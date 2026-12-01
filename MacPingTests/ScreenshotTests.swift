@@ -78,6 +78,10 @@ final class ScreenshotTests: XCTestCase {
         monitor.settings.interval = 90
         try Snapshot.png(SettingsView().environment(monitor), size: NSSize(width: 560, height: 400),
                          to: out.appendingPathComponent("settings-custom-interval.png"))
+        // For the website: the top of Settings, with a custom interval showing
+        monitor.settings.interval = 900
+        try Snapshot.png(SettingsView().environment(monitor), size: NSSize(width: 560, height: 512), dark: true,
+                         to: out.appendingPathComponent("settings-site-dark.png"))
         monitor.settings.interval = 1
         if let first = monitor.probes.first?.target { monitor.setInterval(300, for: first) }
         try Snapshot.png(MainView().environment(monitor).environment(Router()), size: NSSize(width: 1080, height: 700),
